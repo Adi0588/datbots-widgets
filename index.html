@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Import Demand — Datbot Technologies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #0B1D33;
+    --navy-card: #13294B;
+    --navy-line: #23385C;
+    --brass: #C89B3C;
+    --brass-bright: #E0B85C;
+    --ink: #F1EDE4;
+    --ink-muted: #8FA3BF;
+    --up: #4FB286;
+    --down: #C1666B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--navy-deep); color: var(--ink);
+    font-family: 'Inter', sans-serif; padding: 2rem 1.25rem 3rem; min-height: 100vh;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--brass); margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.05; margin: 0 0 0.5rem; letter-spacing: 0.01em;
+  }
+  .sub { color: var(--ink-muted); font-size: 0.95rem; max-width: 46ch; line-height: 1.5; margin-bottom: 1.5rem; }
+  .chart-card {
+    background: var(--navy-card); border: 1px solid var(--navy-line); border-radius: 6px;
+    padding: 1.1rem 1.25rem 0.9rem; margin-bottom: 1.75rem;
+  }
+  .chart-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.75rem;
+  }
+  .chart-row {
+    display: grid; grid-template-columns: 132px 1fr 52px; align-items: center;
+    gap: 0.6rem; padding: 0.4rem 0; cursor: pointer;
+  }
+  .chart-row:hover .bar-fill { filter: brightness(1.15); }
+  .chart-label { font-size: 0.78rem; color: var(--ink); line-height: 1.2; }
+  .bar-track { position: relative; height: 8px; background: var(--navy-line); border-radius: 4px; overflow: visible; }
+  .bar-zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: rgba(241, 237, 228, 0.25); }
+  .bar-fill { position: absolute; top: 0; height: 8px; border-radius: 4px; transition: filter 0.15s ease; }
+  .bar-fill.up { background: var(--up); }
+  .bar-fill.down { background: var(--down); }
+  .chart-value { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; text-align: right; }
+  .chart-value.up { color: var(--up); }
+  .chart-value.down { color: var(--down); }
+  .chart-note {
+    font-size: 0.7rem; color: var(--ink-muted); margin-top: 0.6rem;
+    padding-top: 0.6rem; border-top: 1px solid var(--navy-line);
+  }
+  .controls { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  input[type="text"] {
+    flex: 1; min-width: 220px; background: var(--navy-card); border: 1px solid var(--navy-line);
+    color: var(--ink); font-family: 'Inter', sans-serif; font-size: 0.95rem;
+    padding: 0.65rem 0.9rem; border-radius: 4px; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.18); }
+  input[type="text"]::placeholder { color: var(--ink-muted); }
+  select {
+    background: var(--navy-card); border: 1px solid var(--navy-line); color: var(--ink);
+    font-family: 'Inter', sans-serif; font-size: 0.9rem; padding: 0.65rem 0.75rem; border-radius: 4px; outline: none;
+  }
+  select:focus { border-color: var(--brass); }
+  .manifest { border-top: 1px solid var(--navy-line); min-height: 120px; }
+  .row {
+    display: grid; grid-template-columns: 90px 1fr 92px; align-items: center;
+    gap: 1rem; padding: 0.85rem 0.25rem; border-bottom: 1px solid var(--navy-line);
+  }
+  .row:hover { background: rgba(200, 155, 60, 0.04); }
+  .hs-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem; color: var(--brass-bright); letter-spacing: 0.03em; }
+  .desc-block .sector { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.15rem; }
+  .desc-block .desc { font-size: 0.88rem; color: var(--ink); line-height: 1.35; }
+  .desc-block .value { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.2rem; }
+  .stamp {
+    justify-self: end; width: 74px; height: 74px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; flex-direction: column;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; transform: rotate(-6deg);
+    border: 2px solid; position: relative;
+  }
+  .stamp::before { content: ''; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 50%; opacity: 0.5; }
+  .stamp.up { color: var(--up); border-color: var(--up); }
+  .stamp.down { color: var(--down); border-color: var(--down); }
+  .stamp .pct { font-size: 0.95rem; line-height: 1; }
+  .stamp .arrow { font-size: 0.7rem; margin-top: 2px; }
+  .state-message { text-align: center; color: var(--ink-muted); padding: 2.5rem 1rem; font-size: 0.9rem; }
+  .state-message.error { color: var(--down); }
+  .footnote { margin-top: 1.5rem; font-size: 0.72rem; color: var(--ink-muted); line-height: 1.5; }
+  .footnote a { color: var(--brass); }
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 70px 1fr 60px; gap: 0.6rem; }
+    .stamp { width: 56px; height: 56px; }
+    .stamp .pct { font-size: 0.78rem; }
+    .chart-row { grid-template-columns: 96px 1fr 44px; }
+    .chart-label { font-size: 0.7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">India · Ministry of Commerce · EIDB Trade Data</div>
+    <h1>What India is actually importing right now</h1>
+    <p class="sub">
+      Real government import figures by product category — not a market
+      research guess. Sector view below, or search individual product
+      codes further down.
+    </p>
+
+    <div class="chart-card">
+      <div class="chart-title">Average YoY growth by sector</div>
+      <div id="chart"></div>
+      <div class="chart-note">Click a sector to filter the list below.</div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search HS code or product…" autocomplete="off">
+      <select id="sectorFilter">
+        <option value="">All sectors</option>
+      </select>
+    </div>
+
+    <div class="manifest" id="manifest">
+      <div class="state-message" id="loadingState">Loading current data…</div>
+    </div>
+    <div class="state-message" id="emptyState" style="display:none;">No matching product codes.</div>
+    <div class="state-message error" id="errorState" style="display:none;">
+      Couldn't load current data right now. Please try again shortly.
+    </div>
+
+    <p class="footnote">
+      Source: Government of India, Ministry of Commerce — TRADESTAT / Export
+      Import Data Bank (EIDB). Figures in USD million, year-over-year growth.
+      <span id="updatedLabel"></span>
+      <br>Prepared by <a href="https://www.datbots.com" target="_blank" rel="noopener">Datbot Technologies</a>.
+    </p>
+  </div>
+
+<script>
+  const DATA_URL = 'india_import_snapshot.json';
+
+  let DATA = [];
+  const chart = document.getElementById('chart');
+  const manifest = document.getElementById('manifest');
+  const searchInput = document.getElementById('search');
+  const sectorFilter = document.getElementById('sectorFilter');
+  const emptyState = document.getElementById('emptyState');
+  const errorState = document.getElementById('errorState');
+  const loadingState = document.getElementById('loadingState');
+  const updatedLabel = document.getElementById('updatedLabel');
+
+  function formatValue(v) {
+    return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'M';
+  }
+
+  function populateSectors() {
+    const sectors = [...new Set(DATA.map(d => d.sector_label))].sort();
+    sectors.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      sectorFilter.appendChild(opt);
+    });
+  }
+
+  function renderChart() {
+    const bySector = {};
+    DATA.forEach(d => {
+      if (!bySector[d.sector_label]) bySector[d.sector_label] = [];
+      bySector[d.sector_label].push(d.growth_percent);
+    });
+
+    const sectorAverages = Object.entries(bySector)
+      .map(([label, values]) => ({
+        label,
+        avg: values.reduce((a, b) => a + b, 0) / values.length,
+      }))
+      .sort((a, b) => b.avg - a.avg);
+
+    const maxAbs = Math.max(...sectorAverages.map(s => Math.abs(s.avg)), 1);
+
+    chart.innerHTML = '';
+    sectorAverages.forEach(s => {
+      const isUp = s.avg >= 0;
+      const widthPct = (Math.abs(s.avg) / maxAbs) * 50;
+      const row = document.createElement('div');
+      row.className = 'chart-row';
+      row.dataset.sector = s.label;
+      row.innerHTML = `
+        <div class="chart-label">${s.label}</div>
+        <div class="bar-track">
+          <div class="bar-zero" style="left:50%;"></div>
+          <div class="bar-fill ${isUp ? 'up' : 'down'}"
+               style="left:${isUp ? 50 : 50 - widthPct}%; width:${widthPct}%;"></div>
+        </div>
+        <div class="chart-value ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${s.avg.toFixed(1)}%</div>
+      `;
+      row.addEventListener('click', () => {
+        sectorFilter.value = s.label;
+        render();
+        manifest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      chart.appendChild(row);
+    });
+  }
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    const sector = sectorFilter.value;
+
+    let rows = DATA.filter(d => {
+      const matchesQuery = !q ||
+        d.hs_code.toLowerCase().includes(q) ||
+        d.description.toLowerCase().includes(q) ||
+        d.sector_label.toLowerCase().includes(q);
+      const matchesSector = !sector || d.sector_label === sector;
+      return matchesQuery && matchesSector;
+    });
+
+    rows.sort((a, b) => b.growth_percent - a.growth_percent);
+
+    manifest.innerHTML = '';
+    emptyState.style.display = rows.length ? 'none' : 'block';
+
+    rows.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'row';
+
+      const isUp = d.growth_percent >= 0;
+      row.innerHTML = `
+        <div class="hs-code">${d.hs_code}</div>
+        <div class="desc-block">
+          <div class="sector">${d.sector_label}</div>
+          <div class="desc">${d.description}</div>
+          <div class="value">${formatValue(d.current_value)} imported this year</div>
+        </div>
+        <div class="stamp ${isUp ? 'up' : 'down'}">
+          <div class="pct">${isUp ? '+' : ''}${d.growth_percent.toFixed(1)}%</div>
+          <div class="arrow">${isUp ? '▲ YoY' : '▼ YoY'}</div>
+        </div>
+      `;
+      manifest.appendChild(row);
+    });
+  }
+
+  async function init() {
+    try {
+      const resp = await fetch(DATA_URL, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('Fetch failed: ' + resp.status);
+      DATA = await resp.json();
+
+      loadingState.style.display = 'none';
+      populateSectors();
+      renderChart();
+      render();
+
+      searchInput.addEventListener('input', render);
+      sectorFilter.addEventListener('change', render);
+
+      const lastMod = resp.headers.get('last-modified');
+      if (lastMod) {
+        const d = new Date(lastMod);
+        updatedLabel.textContent = 'Updated ' + d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '.';
+      }
+    } catch (err) {
+      loadingState.style.display = 'none';
+      errorState.style.display = 'block';
+      console.error('Failed to load trade data:', err);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
